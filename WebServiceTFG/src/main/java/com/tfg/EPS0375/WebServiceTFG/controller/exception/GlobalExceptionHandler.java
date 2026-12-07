@@ -1,4 +1,4 @@
-package com.tfg.EPS0375.WebServiceTFG.exception;
+package com.tfg.EPS0375.WebServiceTFG.controller.exception;
 
 import com.tfg.EPS0375.WebServiceTFG.service.exception.ImageFormatMismatchException;
 import org.springframework.http.ResponseEntity;

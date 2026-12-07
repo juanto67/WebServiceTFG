@@ -3,6 +3,10 @@ package com.tfg.EPS0375.WebServiceTFG.service.impl;
 import com.tfg.EPS0375.WebServiceTFG.service.ImageStorageService;
 import org.springframework.stereotype.Service;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,6 +33,16 @@ public class FileSystemImageStorageService implements ImageStorageService {
     @Override
     public byte[] getImage(UUID imageId, String format) throws IOException {
         return Files.readAllBytes(imagePath(imageId, format));
+    }
+
+    @Override
+    public byte[] getImageScaled(UUID imageId, String format) throws IOException {
+        BufferedImage source = ImageIO.read(new ByteArrayInputStream(getImage(imageId, format)));
+        BufferedImage scaled = new BufferedImage(320, 240, BufferedImage.TYPE_INT_RGB);
+        scaled.getGraphics().drawImage(source, 0, 0, 320, 240, null);
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        ImageIO.write(scaled, format.equalsIgnoreCase("PNG") ? "png" : "jpg", output);
+        return output.toByteArray();
     }
 
     private Path imagePath(UUID imageId, String format) {

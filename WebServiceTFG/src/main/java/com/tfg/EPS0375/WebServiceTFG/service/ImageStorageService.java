@@ -7,4 +7,6 @@ public interface ImageStorageService {
     void saveImage(UUID imageId, byte[] base64Image, String format) throws IOException;
 
     byte[] getImage(UUID imageId, String format) throws IOException;
+
+    byte[] getImageScaled(UUID imageId, String format) throws IOException;
 }

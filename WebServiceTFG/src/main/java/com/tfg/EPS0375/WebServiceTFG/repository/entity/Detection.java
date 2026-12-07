@@ -1,6 +1,5 @@
 package com.tfg.EPS0375.WebServiceTFG.repository.entity;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -13,8 +12,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -40,14 +37,12 @@ public class Detection {
     private LocalDateTime receivedAt;
     @Column(name = "probability")
     private BigDecimal probability;
-    @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "indicators")
     private String[] indicators;
     @Column(name = "reason")
     private String reason;
-    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "raw_response")
-    private JsonNode rawResponse;
+    private String rawResponse;
     @Column(name = "inference_ms")
     private Integer inferenceMs;
     @Column(name = "has_alert")

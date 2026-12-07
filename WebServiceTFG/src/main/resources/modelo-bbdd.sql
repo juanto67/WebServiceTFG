@@ -64,7 +64,7 @@ CREATE TABLE detection (
     probability       numeric(4,3) CHECK (probability BETWEEN 0 AND 1),
     indicators        text[],                                          -- p. ej. {humo,llamas}
     reason            text,
-    raw_response      jsonb,                                           -- respuesta completa del modelo
+    raw_response      varchar,                                         -- respuesta del modelo
     inference_ms      int CHECK (inference_ms >= 0),                   -- solo la llamada a Ollama
     has_alert   boolean DEFAULT null                           -- si se guardó en image
 );
