@@ -8,7 +8,6 @@ import com.tfg.EPS0375.WebServiceTFG.service.enums.DetectionStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Limit;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -39,14 +38,13 @@ public class DetectionScheduler {
     @Scheduled(fixedDelayString = "${detection.scheduler.interval-ms}")
     private void fetchPendingDetections() {
         List<Detection> pendingDetections = detectionRepository
-                .findByStatusOrderByReceivedAtAsc(DetectionStatus.PENDING.name(), Limit.of(batchSize));
+                .claimPendingDetections(batchSize);
 
         for (Detection detection : pendingDetections) {
             try {
                 Long deviceId = detection.getDevice().getId();
 
                 deviceRepository.deviceSeen(deviceId);
-                detectionRepository.changeDetectionStatus(detection.getId(), DetectionStatus.PROCESSING.name());
                 AiInferenceResponseDto response = aiInferenceService.analyze(detection);
 
                 detection.setReason(response.getMessage().getContent());

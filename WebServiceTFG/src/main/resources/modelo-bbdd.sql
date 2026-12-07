@@ -211,6 +211,39 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- Reclama un lote de detecciones pendientes de forma atómica.
+-- SKIP LOCKED permite que varias instancias procesen lotes distintos.
+CREATE OR REPLACE FUNCTION claim_pending_detections(p_batch_size int)
+RETURNS SETOF detection AS $$
+BEGIN
+    RETURN QUERY
+    WITH pending AS (
+        SELECT d.id
+        FROM detection d
+        WHERE d.status = 'PENDING'
+        ORDER BY d.received_at ASC
+        LIMIT p_batch_size
+        FOR UPDATE SKIP LOCKED
+    ),
+    updated AS (
+        UPDATE detection d
+        SET status = 'PROCESSING'
+        FROM pending p
+        WHERE d.id = p.id
+        RETURNING d.*
+    ),
+    history AS (
+        INSERT INTO detection_status_history (detection_id, from_status, to_status)
+        SELECT id, 'PENDING', 'PROCESSING'
+        FROM updated
+        RETURNING detection_id
+    )
+    SELECT updated.*
+    FROM updated
+    ORDER BY updated.received_at ASC;
+END;
+$$ LANGUAGE plpgsql;
+
 -- Registra una cámara y su dispositivo.
 --   * camera_model: si ya existe uno con el mismo name y transmittedImageFormat se usa ese;
 --     si no, se crea.

@@ -1,7 +1,6 @@
 package com.tfg.EPS0375.WebServiceTFG.repository;
 
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.Detection;
-import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.query.Procedure;
@@ -13,7 +12,14 @@ import java.util.List;
 
 @Repository
 public interface IDetectionRepository extends JpaRepository<Detection, Long> {
-    List<Detection> findByStatusOrderByReceivedAtAsc(String status, Limit limit);
+    @Transactional
+    @Query(value = """
+            SELECT *
+            FROM claim_pending_detections(:batchSize)
+            """, nativeQuery = true)
+    List<Detection> claimPendingDetections(
+            @Param("batchSize") int batchSize
+    );
 
     @Transactional
     @Query(value = """
