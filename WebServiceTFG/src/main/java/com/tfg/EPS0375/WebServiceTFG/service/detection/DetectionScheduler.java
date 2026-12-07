@@ -17,33 +17,23 @@ import java.util.List;
 public class DetectionScheduler {
 
     private final IDetectionRepository detectionRepository;
-    private final IDeviceRepository deviceRepository;
     private final AiInferenceService aiInferenceService;
 
     private final int batchSize;
 
     @Autowired
-    public DetectionScheduler(
-            IDetectionRepository detectionRepository,
-            IDeviceRepository deviceRepository,
-            AiInferenceService aiInferenceService,
-            @Value("${detection.scheduler.batch-size}") int batchSize) {
+    public DetectionScheduler(IDetectionRepository detectionRepository, AiInferenceService aiInferenceService, @Value("${detection.scheduler.batch-size}") int batchSize) {
         this.detectionRepository = detectionRepository;
-        this.deviceRepository = deviceRepository;
         this.aiInferenceService = aiInferenceService;
         this.batchSize = batchSize;
     }
 
     @Scheduled(fixedDelayString = "${detection.scheduler.interval-ms}")
     private void fetchPendingDetections() {
-        List<Detection> pendingDetections = detectionRepository
-                .claimPendingDetections(batchSize);
+        List<Detection> pendingDetections = detectionRepository.claimPendingDetections(batchSize);
 
         for (Detection detection : pendingDetections) {
             try {
-                Long deviceId = detection.getDevice().getId();
-
-                deviceRepository.deviceSeen(deviceId);
                 AiInferenceResponseDto response = aiInferenceService.analyze(detection);
 
                 detection.setReason(response.getMessage().getContent());

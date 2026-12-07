@@ -1,12 +1,11 @@
 package com.tfg.EPS0375.WebServiceTFG.service.image.storage.impl;
 
 import com.tfg.EPS0375.WebServiceTFG.service.image.storage.ImageStorageService;
+import net.coobird.thumbnailator.Thumbnails;
 import org.springframework.stereotype.Service;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,11 +36,12 @@ public class FileSystemImageStorageService implements ImageStorageService {
 
     @Override
     public byte[] getImageScaled(UUID imageId, String format) throws IOException {
-        BufferedImage source = ImageIO.read(new ByteArrayInputStream(getImage(imageId, format)));
-        BufferedImage scaled = new BufferedImage(320, 240, BufferedImage.TYPE_INT_RGB);
-        scaled.getGraphics().drawImage(source, 0, 0, 320, 240, null);
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        ImageIO.write(scaled, format.equalsIgnoreCase("PNG") ? "png" : "jpg", output);
+        Thumbnails.of(new ByteArrayInputStream(getImage(imageId, format)))
+                .size(320, 240)
+                .keepAspectRatio(false)
+                .outputFormat(format.equalsIgnoreCase("PNG") ? "png" : "jpg")
+                .toOutputStream(output);
         return output.toByteArray();
     }
 
