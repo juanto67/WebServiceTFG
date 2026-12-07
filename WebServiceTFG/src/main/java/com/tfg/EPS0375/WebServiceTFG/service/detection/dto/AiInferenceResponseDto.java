@@ -1,4 +1,4 @@
-package com.tfg.EPS0375.WebServiceTFG.service.dto;
+package com.tfg.EPS0375.WebServiceTFG.service.detection.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -16,7 +16,7 @@ public class AiInferenceResponseDto {
     @JsonProperty("created_at")
     private String createdAt;
 
-    private MessageResponse message;
+    private AiInferenceMessageResponseDto message;
 
     @JsonProperty("done")
     private Boolean done;

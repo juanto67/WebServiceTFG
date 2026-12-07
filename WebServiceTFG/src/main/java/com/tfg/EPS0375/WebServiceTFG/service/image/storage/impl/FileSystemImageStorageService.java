@@ -1,6 +1,6 @@
-package com.tfg.EPS0375.WebServiceTFG.service.impl;
+package com.tfg.EPS0375.WebServiceTFG.service.image.storage.impl;
 
-import com.tfg.EPS0375.WebServiceTFG.service.ImageStorageService;
+import com.tfg.EPS0375.WebServiceTFG.service.image.storage.ImageStorageService;
 import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;

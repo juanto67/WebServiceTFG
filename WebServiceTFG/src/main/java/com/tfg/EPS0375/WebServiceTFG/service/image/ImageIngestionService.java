@@ -1,10 +1,11 @@
-package com.tfg.EPS0375.WebServiceTFG.service;
+package com.tfg.EPS0375.WebServiceTFG.service.image;
 
 import com.tfg.EPS0375.WebServiceTFG.repository.IDeviceRepository;
 import com.tfg.EPS0375.WebServiceTFG.repository.IDetectionRepository;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.Device;
-import com.tfg.EPS0375.WebServiceTFG.service.enums.DetectionStatus;
-import com.tfg.EPS0375.WebServiceTFG.service.exception.ImageFormatMismatchException;
+import com.tfg.EPS0375.WebServiceTFG.service.detection.DetectionStatus;
+import com.tfg.EPS0375.WebServiceTFG.service.image.exception.ImageFormatMismatchException;
+import com.tfg.EPS0375.WebServiceTFG.service.image.storage.ImageStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,14 +17,14 @@ import java.time.ZoneId;
 import java.util.UUID;
 
 @Service
-public class ServiceESPImage {
+public class ImageIngestionService {
 
     private final IDeviceRepository deviceRepository;
     private final IDetectionRepository detectionRepository;
     private final ImageStorageService imageStorageService;
 
     @Autowired
-    public ServiceESPImage(
+    public ImageIngestionService(
             IDeviceRepository deviceRepository,
             IDetectionRepository detectionRepository,
             ImageStorageService imageStorageService) {

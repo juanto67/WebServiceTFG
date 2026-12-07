@@ -1,4 +1,4 @@
-package com.tfg.EPS0375.WebServiceTFG.service.dto;
+package com.tfg.EPS0375.WebServiceTFG.service.detection.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -22,5 +22,5 @@ public class AiInferenceRequestDto {
     @JsonProperty("stream")
     private boolean stream;
     @JsonProperty("messages")
-    private List<Message> messages;
+    private List<AiInferenceMessageRequestDto> messages;
 }

@@ -1,11 +1,12 @@
-package com.tfg.EPS0375.WebServiceTFG.service;
+package com.tfg.EPS0375.WebServiceTFG.service.detection;
 
 import com.tfg.EPS0375.WebServiceTFG.repository.IImageRepository;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.Detection;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.Image;
-import com.tfg.EPS0375.WebServiceTFG.service.dto.AiInferenceRequestDto;
-import com.tfg.EPS0375.WebServiceTFG.service.dto.AiInferenceResponseDto;
-import com.tfg.EPS0375.WebServiceTFG.service.dto.Message;
+import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceRequestDto;
+import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceResponseDto;
+import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceMessageRequestDto;
+import com.tfg.EPS0375.WebServiceTFG.service.image.storage.ImageStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -67,7 +68,7 @@ public class AiInferenceService {
         AiInferenceRequestDto request = AiInferenceRequestDto.builder()
                 .model(MODEL)
                 .stream(false)
-                .messages(List.of(Message.builder()
+                .messages(List.of(AiInferenceMessageRequestDto.builder()
                         .role("user")
                         .content(PROMPT)
                         .images(List.of(Base64.getEncoder().encodeToString(imageBytes)))

@@ -1,4 +1,4 @@
-package com.tfg.EPS0375.WebServiceTFG.service;
+package com.tfg.EPS0375.WebServiceTFG.service.image.storage;
 
 import java.io.IOException;
 import java.util.UUID;
