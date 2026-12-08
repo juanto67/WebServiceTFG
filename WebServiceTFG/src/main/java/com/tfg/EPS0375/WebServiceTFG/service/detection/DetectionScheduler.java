@@ -1,7 +1,6 @@
 package com.tfg.EPS0375.WebServiceTFG.service.detection;
 
 import com.tfg.EPS0375.WebServiceTFG.repository.IDetectionRepository;
-import com.tfg.EPS0375.WebServiceTFG.repository.IDeviceRepository;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.Detection;
 import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceResponseDto;
 import lombok.extern.slf4j.Slf4j;
