@@ -9,15 +9,13 @@ import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceMessageReq
 import com.tfg.EPS0375.WebServiceTFG.service.image.storage.ImageStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
@@ -37,12 +35,12 @@ public class AiInferenceService {
             @Value("${ai.server.timeout.connect-ms}") long connectTimeoutMs, @Value("${ai.server.timeout.read-ms}") long readTimeoutMs,
             IImageRepository imageRepository, ImageStorageService imageStorageService) {
 
-        HttpClient httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofMillis(connectTimeoutMs))
-                .build();
-        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Duration.ofMillis(connectTimeoutMs));
         requestFactory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
-        this.restClient = RestClient.builder().requestFactory(requestFactory).build();
+        this.restClient = RestClient.builder()
+                .requestFactory(requestFactory)
+                .build();
         this.endpoint = endpoint;
         this.imageRepository = imageRepository;
         this.imageStorageService = imageStorageService;
@@ -50,8 +48,7 @@ public class AiInferenceService {
 
     public AiInferenceResponseDto analyze(Detection detection) {
         Image image = imageRepository.findByDetection_Id(detection.getId())
-                .orElseThrow(() -> new IllegalStateException(
-                        "No image is associated with detection " + detection.getId()));
+                .orElseThrow(() -> new IllegalStateException("No image is associated with detection " + detection.getId()));
 
         String format = image.getDevice().getCameraModel().getTransmittedImageFormat();
         byte[] imageBytes;
@@ -74,7 +71,6 @@ public class AiInferenceService {
         try {
             AiInferenceResponseDto response = restClient.post()
                     .uri(endpoint)
-                    .contentType(MediaType.APPLICATION_JSON)
                     .body(request)
                     .retrieve()
                     .body(AiInferenceResponseDto.class);
