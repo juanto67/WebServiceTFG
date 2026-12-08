@@ -33,20 +33,16 @@ public class AiInferenceService {
     private final ImageStorageService imageStorageService;
 
     @Autowired
-    public AiInferenceService(
-            @Value("${ai.server.endpoint}") String endpoint,
-            @Value("${ai.server.timeout.connect-ms}") long connectTimeoutMs,
-            @Value("${ai.server.timeout.read-ms}") long readTimeoutMs,
-            IImageRepository imageRepository,
-            ImageStorageService imageStorageService) {
+    public AiInferenceService(@Value("${ai.server.endpoint}") String endpoint,
+            @Value("${ai.server.timeout.connect-ms}") long connectTimeoutMs, @Value("${ai.server.timeout.read-ms}") long readTimeoutMs,
+            IImageRepository imageRepository, ImageStorageService imageStorageService) {
+
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(connectTimeoutMs))
                 .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
-        this.restClient = RestClient.builder()
-                .requestFactory(requestFactory)
-                .build();
+        this.restClient = RestClient.builder().requestFactory(requestFactory).build();
         this.endpoint = endpoint;
         this.imageRepository = imageRepository;
         this.imageStorageService = imageStorageService;
@@ -83,8 +79,7 @@ public class AiInferenceService {
                     .retrieve()
                     .body(AiInferenceResponseDto.class);
             if (response == null) {
-                throw new IllegalStateException(
-                        "AI server returned an empty response for detection " + detection.getId());
+                throw new IllegalStateException("AI server returned an empty response for detection " + detection.getId());
             }
             return response;
         } catch (RestClientException exception) {

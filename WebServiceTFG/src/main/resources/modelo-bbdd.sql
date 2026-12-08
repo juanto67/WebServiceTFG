@@ -128,13 +128,6 @@ CREATE TABLE image (
 -- Funciones que llama el web service (no hay triggers)
 -- Los valores de estado (p. ej. 'PENDING') los pasa siempre el backend desde su enum.
 -- ===============================================================
-
--- Crea la detección, su imagen asociada y anota la primera fila del historial
--- (NULL -> estado inicial).
-DROP PROCEDURE IF EXISTS create_detection(
-    bigint, bigint, varchar, varchar, int, int, uuid, varchar, timestamp
-);
-
 CREATE OR REPLACE FUNCTION create_detection(
     p_device_id bigint,
     p_status varchar,
@@ -165,9 +158,6 @@ BEGIN
             p_redis_key, p_image_expires_at, p_witdh, p_height
         );
 
-        UPDATE detection
-        SET has_alert = true
-        WHERE id = v_id;
     END IF;
 
     RETURN v_id;

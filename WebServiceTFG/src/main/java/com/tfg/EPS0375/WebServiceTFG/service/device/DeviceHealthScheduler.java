@@ -31,7 +31,6 @@ public class DeviceHealthScheduler {
     public void deactivateInactiveDevices() {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         List<Device> devices = deviceRepository.findAllByActiveTrueAndLastSeenAtIsNotNull();
-        int deactivatedCount = 0;
 
         for (Device device : devices) {
             LocalDateTime inactiveSince = device.getLastSeenAt()
@@ -45,12 +44,8 @@ public class DeviceHealthScheduler {
                         false,
                         now
                 ));
-                deactivatedCount++;
+                log.info("Deactivated device {} inactive devices", device.getId());
             }
-        }
-
-        if (deactivatedCount > 0) {
-            log.info("Deactivated {} inactive devices", deactivatedCount);
         }
     }
 }
