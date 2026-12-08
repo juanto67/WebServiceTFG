@@ -39,6 +39,7 @@ public class DetectionScheduler {
                 detection.setReason(response.getMessage().getContent());
                 detection.setInferenceMs(Math.toIntExact(response.getTotalDuration() / 1_000_000));
                 detection.setRawResponse(response.getMessage().getContent());
+                detection.setHasAlert(response.getMessage().getContent().equals("Sí"));
                 detectionRepository.save(detection);
                 detectionRepository.changeDetectionStatus(detection.getId(), DetectionStatus.DONE.name());
             } catch (RuntimeException exception) {
