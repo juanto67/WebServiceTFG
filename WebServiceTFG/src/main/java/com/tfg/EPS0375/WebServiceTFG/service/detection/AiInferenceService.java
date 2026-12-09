@@ -9,10 +9,12 @@ import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceMessageReq
 import com.tfg.EPS0375.WebServiceTFG.service.image.storage.ImageStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -25,21 +27,20 @@ public class AiInferenceService {
     private static final String MODEL = "qwen2.5vl";
     private static final String PROMPT = "¿Ves un incendio? Contesta solo Sí o No.";
 
-    private final RestClient restClient;
+    private final RestTemplate restTemplate;
     private final String endpoint;
     private final IImageRepository imageRepository;
     private final ImageStorageService imageStorageService;
 
     @Autowired
     public AiInferenceService(@Value("${ai.server.endpoint}") String endpoint,
-            @Value("${ai.server.timeout.connect-ms}") long connectTimeoutMs, @Value("${ai.server.timeout.read-ms}") long readTimeoutMs,
+            @Value("${ai.server.timeout.connect-ms}") Integer connectTimeoutMs, @Value("${ai.server.timeout.read-ms}") Integer readTimeoutMs,
             IImageRepository imageRepository, ImageStorageService imageStorageService) {
 
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(Duration.ofMillis(connectTimeoutMs));
-        requestFactory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
-        this.restClient = RestClient.builder()
-                .requestFactory(requestFactory)
+        this.restTemplate = new RestTemplateBuilder()
+                .requestFactory(HttpComponentsClientHttpRequestFactory.class)
+                .connectTimeout(Duration.ofMillis(connectTimeoutMs))
+                .readTimeout(Duration.ofMillis(readTimeoutMs))
                 .build();
         this.endpoint = endpoint;
         this.imageRepository = imageRepository;
@@ -69,11 +70,9 @@ public class AiInferenceService {
                 .build();
 
         try {
-            AiInferenceResponseDto response = restClient.post()
-                    .uri(endpoint)
-                    .body(request)
-                    .retrieve()
-                    .body(AiInferenceResponseDto.class);
+            ResponseEntity<AiInferenceResponseDto> responseEntity = restTemplate.postForEntity(
+                    endpoint, request, AiInferenceResponseDto.class);
+            AiInferenceResponseDto response = responseEntity.getBody();
             if (response == null) {
                 throw new IllegalStateException("AI server returned an empty response for detection " + detection.getId());
             }
