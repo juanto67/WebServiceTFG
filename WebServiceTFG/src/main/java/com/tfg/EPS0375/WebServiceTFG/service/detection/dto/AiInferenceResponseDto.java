@@ -44,4 +44,20 @@ public class AiInferenceResponseDto {
 
     @JsonProperty("eval_duration")
     private Long evalDuration;
+
+    @Override
+    public String toString() {
+        return "{ Modelo: " + model +
+                ", Creado: " + createdAt +
+                ", Mensaje: " + (message == null ? null : message) +
+                ", Terminado: " + done +
+                ", Motivo de finalización: " + doneReason +
+                ", Duración total: " + totalDuration +
+                ", Duración de carga: " + loadDuration +
+                ", Tokens de prompt: " + promptEvalCount +
+                ", Tokens de prompt en caché: " + promptEvalCachedCount +
+                ", Duración de evaluación del prompt: " + promptEvalDuration +
+                ", Tokens generados: " + evalCount +
+                ", Duración de generación: " + evalDuration + " }";
+    }
 }

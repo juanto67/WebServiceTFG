@@ -41,7 +41,7 @@ public class Detection {
     private String[] indicators;
     @Column(name = "reason")
     private String reason;
-    @Column(name = "raw_response")
+    @Column(name = "raw_response", columnDefinition = "text")
     private String rawResponse;
     @Column(name = "inference_ms")
     private Integer inferenceMs;

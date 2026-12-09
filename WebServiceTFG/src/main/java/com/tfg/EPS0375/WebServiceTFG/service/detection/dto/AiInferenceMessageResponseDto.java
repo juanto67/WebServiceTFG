@@ -19,4 +19,12 @@ public class AiInferenceMessageResponseDto {
     private String role;
     @JsonProperty("content")
     private String content;
+
+    @Override
+    public String toString() {
+        return "(" +
+                "Role= " + role +
+                ", Content= " + content +
+                ')';
+    }
 }
