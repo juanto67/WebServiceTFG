@@ -1,4 +1,4 @@
-package com.tfg.EPS0375.WebServiceTFG.service.enums;
+package com.tfg.EPS0375.WebServiceTFG.service.detection;
 
 public enum DetectionStatus {
     PENDING,

@@ -1,8 +1,8 @@
 package com.tfg.EPS0375.WebServiceTFG.controller;
 
 import com.tfg.EPS0375.WebServiceTFG.controller.dto.DeviceRequestDto;
-import com.tfg.EPS0375.WebServiceTFG.service.ServiceESPImage;
-import com.tfg.EPS0375.WebServiceTFG.service.ServiceESPInfo;
+import com.tfg.EPS0375.WebServiceTFG.service.device.DeviceRegistrationService;
+import com.tfg.EPS0375.WebServiceTFG.service.image.ImageIngestionService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -14,13 +14,15 @@ import java.io.IOException;
 @RequestMapping("/controllerESP")
 public class ControllerESP {
 
-    public final ServiceESPInfo serviceESPInfo;
-    public final ServiceESPImage serviceESPImage;
+    public final DeviceRegistrationService deviceRegistrationService;
+    public final ImageIngestionService imageIngestionService;
 
     @Autowired
-    public ControllerESP(ServiceESPInfo serviceESPInfo, ServiceESPImage serviceESPImage) {
-        this.serviceESPInfo = serviceESPInfo;
-        this.serviceESPImage = serviceESPImage;
+    public ControllerESP(
+            DeviceRegistrationService deviceRegistrationService,
+            ImageIngestionService imageIngestionService) {
+        this.deviceRegistrationService = deviceRegistrationService;
+        this.imageIngestionService = imageIngestionService;
     }
 
     @PostMapping("/newImage")
@@ -34,7 +36,7 @@ public class ControllerESP {
             if (base64Image == null || base64Image.length == 0) {
                 return ResponseEntity.badRequest().body("Imagen vacía");
             }
-            String imageName = serviceESPImage.newImage(base64Image, format, deviceId, width, height);
+            String imageName = imageIngestionService.newImage(base64Image, format, deviceId, width, height);
             return ResponseEntity.ok("Imagen guardada correctamente: " + imageName);
 
         } catch (IOException exception) {
@@ -44,7 +46,7 @@ public class ControllerESP {
 
     @PostMapping("/newDevice")
     public ResponseEntity<Long> catchNewDevice(@Valid @RequestBody DeviceRequestDto deviceRequestDto) {
-        Long id = serviceESPInfo.getCameraId(deviceRequestDto);
+        Long id = deviceRegistrationService.getCameraId(deviceRequestDto);
         return ResponseEntity.ok(id);
     }
 }

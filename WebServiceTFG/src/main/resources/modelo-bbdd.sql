@@ -64,7 +64,7 @@ CREATE TABLE detection (
     probability       numeric(4,3) CHECK (probability BETWEEN 0 AND 1),
     indicators        text[],                                          -- p. ej. {humo,llamas}
     reason            text,
-    raw_response      jsonb,                                           -- respuesta completa del modelo
+    raw_response      text,                                         -- respuesta del modelo
     inference_ms      int CHECK (inference_ms >= 0),                   -- solo la llamada a Ollama
     has_alert   boolean DEFAULT null                           -- si se guardó en image
 );
@@ -128,13 +128,6 @@ CREATE TABLE image (
 -- Funciones que llama el web service (no hay triggers)
 -- Los valores de estado (p. ej. 'PENDING') los pasa siempre el backend desde su enum.
 -- ===============================================================
-
--- Crea la detección, su imagen asociada y anota la primera fila del historial
--- (NULL -> estado inicial).
-DROP PROCEDURE IF EXISTS create_detection(
-    bigint, bigint, varchar, varchar, int, int, uuid, varchar, timestamp
-);
-
 CREATE OR REPLACE FUNCTION create_detection(
     p_device_id bigint,
     p_status varchar,
@@ -165,9 +158,6 @@ BEGIN
             p_redis_key, p_image_expires_at, p_witdh, p_height
         );
 
-        UPDATE detection
-        SET has_alert = true
-        WHERE id = v_id;
     END IF;
 
     RETURN v_id;
@@ -208,6 +198,39 @@ BEGIN
 
     INSERT INTO detection_status_history (detection_id, from_status, to_status)
     VALUES (p_id, v_from, p_to_status);
+END;
+$$ LANGUAGE plpgsql;
+
+-- Reclama un lote de detecciones pendientes de forma atómica.
+-- SKIP LOCKED permite que varias instancias procesen lotes distintos.
+CREATE OR REPLACE FUNCTION claim_pending_detections(p_batch_size int)
+RETURNS SETOF detection AS $$
+BEGIN
+    RETURN QUERY
+    WITH pending AS (
+        SELECT d.id
+        FROM detection d
+        WHERE d.status = 'PENDING'
+        ORDER BY d.received_at ASC
+        LIMIT p_batch_size
+        FOR UPDATE SKIP LOCKED
+    ),
+    updated AS (
+        UPDATE detection d
+        SET status = 'PROCESSING'
+        FROM pending p
+        WHERE d.id = p.id
+        RETURNING d.*
+    ),
+    history AS (
+        INSERT INTO detection_status_history (detection_id, from_status, to_status)
+        SELECT id, 'PENDING', 'PROCESSING'
+        FROM updated
+        RETURNING detection_id
+    )
+    SELECT updated.*
+    FROM updated
+    ORDER BY updated.received_at ASC;
 END;
 $$ LANGUAGE plpgsql;
 

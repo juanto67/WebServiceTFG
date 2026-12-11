@@ -8,9 +8,19 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Repository
 public interface IDetectionRepository extends JpaRepository<Detection, Long> {
+    @Transactional
+    @Query(value = """
+            SELECT *
+            FROM claim_pending_detections(:batchSize)
+            """, nativeQuery = true)
+    List<Detection> claimPendingDetections(
+            @Param("batchSize") int batchSize
+    );
+
     @Transactional
     @Query(value = """
             SELECT create_detection(
