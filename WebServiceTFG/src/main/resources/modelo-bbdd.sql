@@ -87,9 +87,10 @@ CREATE TABLE detection_status_history (
 -- ---------------------------------------------------------------
 -- Alertas: dos categorías en la misma tabla (los valores los define el enum del backend)
 --   FIRE   alertas de incendio: llevan detection_id (y su imagen en image)
---   SYSTEM alertas operativas: cámara sin señal (la desactiva el worker), cola saturada...
---          no llevan detection_id. La alerta NO tiene device_id: el dispositivo de una alerta FIRE se obtiene
---          por detection.device_id (así no hay dos caminos hasta device)
+--   SYSTEM alertas operativas: pueden llevar device_id (p. ej. cámara sin señal) o ninguno
+--          si son globales (p. ej. cola saturada). No llevan detection_id.
+-- Una alerta no puede tener a la vez detection_id y device_id. En las alertas FIRE,
+-- el dispositivo se obtiene por detection.device_id; en las operativas se usa device_id.
 -- Todas se guardan aquí; el canal (SSE hacia el panel, Telegram...) es del backend y no se guarda.
 -- ---------------------------------------------------------------
 
@@ -99,12 +100,14 @@ CREATE TABLE alert (
     severity        varchar(20) NOT NULL,                             -- p. ej. LOW, MEDIUM, HIGH
     title           varchar(120) NOT NULL,
     description     text,
-    detection_id    bigint not null UNIQUE REFERENCES detection(id),            -- solo FIRE; como máximo una alerta por detección
+    detection_id    bigint UNIQUE REFERENCES detection(id),           -- solo FIRE; como máximo una alerta por detección
+    device_id       bigint REFERENCES device(id),                     -- alertas operativas asociadas a un dispositivo
     risk_score      numeric(4,3) CHECK (risk_score BETWEEN 0 AND 1),  -- tras fusionar con sensores (solo FIRE)
     status          varchar(20) NOT NULL,                             -- p. ej. OPEN, ACKNOWLEDGED, RESOLVED, FALSE_POSITIVE
     created_at      TIMESTAMP NOT NULL DEFAULT now(),
     resolved_at     TIMESTAMP DEFAULT null,
-    resolved        boolean not null default false
+    resolved        boolean not null default false,
+    CONSTRAINT alert_single_source CHECK (detection_id IS NULL OR device_id IS NULL)
 );
 
 -- Imagen que se conserva de forma permanente: la de las detecciones que generaron una alerta

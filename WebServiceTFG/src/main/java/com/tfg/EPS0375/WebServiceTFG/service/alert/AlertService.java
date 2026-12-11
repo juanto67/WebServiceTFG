@@ -11,8 +11,9 @@ import com.tfg.EPS0375.WebServiceTFG.service.alert.dto.AlertEventDto;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AlertService {
+public class AlertService implements IAlertService {
     private static final String FIRE_TITLE = "Ocurrió un incendio";
+    private static final String DEVICE_OFFLINE_TITLE = "Dispositivo desconectado";
 
     private final IAlertRepository alertRepository;
     private final AlertEventPublisher alertEventPublisher;
@@ -22,6 +23,7 @@ public class AlertService {
         this.alertEventPublisher = alertEventPublisher;
     }
 
+    @Override
     public void createFireAlert(Detection detection) {
         Device device = detection.getDevice();
         AlertType alertType = AlertType.FIRE;
@@ -44,6 +46,31 @@ public class AlertService {
         alert.setTitle(FIRE_TITLE);
         alert.setDescription(description);
         alert.setDetection(detection);
+        alert.setStatus(AlertStatus.OPEN);
+        alertRepository.save(alert);
+    }
+
+    @Override
+    public void createDeviceAlert(Device device) {
+        AlertType alertType = AlertType.DEVICE_OFFLINE;
+        AlertSeverity severity = AlertSeverity.MEDIUM;
+        String description = """
+                El dispositivo no ha enviado imágenes dentro del intervalo esperado.
+                Dispositivo: id=%s, nombre=%s, MAC=%s.
+                Última señal: %s.
+                """.formatted(
+                device.getId(),
+                device.getName(),
+                device.getMacAddress(),
+                device.getLastSeenAt()
+        );
+
+        Alert alert = new Alert();
+        alert.setAlertType(alertType);
+        alert.setSeverity(severity);
+        alert.setTitle(DEVICE_OFFLINE_TITLE);
+        alert.setDescription(description);
+        alert.setDevice(device);
         alert.setStatus(AlertStatus.OPEN);
         alertRepository.save(alert);
     }

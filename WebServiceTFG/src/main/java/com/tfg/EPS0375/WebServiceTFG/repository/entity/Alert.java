@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -38,9 +39,12 @@ public class Alert {
     private String title;
     @Column(name = "description")
     private String description;
-    @ManyToOne
-    @JoinColumn(name = "detection_id", nullable = false)
+    @OneToOne
+    @JoinColumn(name = "detection_id")
     private Detection detection;
+    @ManyToOne
+    @JoinColumn(name = "device_id")
+    private Device device;
     @Column(name = "risk_score")
     private BigDecimal riskScore;
     @Enumerated(EnumType.STRING)

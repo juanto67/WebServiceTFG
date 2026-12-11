@@ -4,6 +4,7 @@ import com.tfg.EPS0375.WebServiceTFG.repository.IDeviceRepository;
 import com.tfg.EPS0375.WebServiceTFG.repository.IDeviceActivationHistoryRepository;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.Device;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.DeviceActivationHistory;
+import com.tfg.EPS0375.WebServiceTFG.service.alert.IAlertService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -18,12 +19,15 @@ import java.util.List;
 public class DeviceHealthScheduler {
     private final IDeviceRepository deviceRepository;
     private final IDeviceActivationHistoryRepository activationHistoryRepository;
+    private final IAlertService alertService;
 
     public DeviceHealthScheduler(
             IDeviceRepository deviceRepository,
-            IDeviceActivationHistoryRepository activationHistoryRepository) {
+            IDeviceActivationHistoryRepository activationHistoryRepository,
+            IAlertService alertService) {
         this.deviceRepository = deviceRepository;
         this.activationHistoryRepository = activationHistoryRepository;
+        this.alertService = alertService;
     }
 
     @Scheduled(fixedDelayString = "${device.scheduler.interval-ms}")
@@ -44,6 +48,7 @@ public class DeviceHealthScheduler {
                         false,
                         now
                 ));
+                alertService.createDeviceAlert(device);
                 log.info("Deactivated device {} inactive devices", device.getId());
             }
         }

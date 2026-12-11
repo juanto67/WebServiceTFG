@@ -2,7 +2,7 @@ package com.tfg.EPS0375.WebServiceTFG.service.detection;
 
 import com.tfg.EPS0375.WebServiceTFG.repository.IDetectionRepository;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.Detection;
-import com.tfg.EPS0375.WebServiceTFG.service.alert.AlertService;
+import com.tfg.EPS0375.WebServiceTFG.service.alert.IAlertService;
 import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceResponseDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,13 +18,13 @@ public class DetectionScheduler {
 
     private final IDetectionRepository detectionRepository;
     private final AiInferenceService aiInferenceService;
-    private final AlertService alertService;
+    private final IAlertService alertService;
 
     private final int batchSize;
 
     @Autowired
     public DetectionScheduler(IDetectionRepository detectionRepository, AiInferenceService aiInferenceService,
-            AlertService alertService, @Value("${detection.scheduler.batch-size}") int batchSize) {
+            IAlertService alertService, @Value("${detection.scheduler.batch-size}") int batchSize) {
         this.detectionRepository = detectionRepository;
         this.aiInferenceService = aiInferenceService;
         this.alertService = alertService;
