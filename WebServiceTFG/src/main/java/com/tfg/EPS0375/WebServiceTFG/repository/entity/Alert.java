@@ -2,6 +2,8 @@ package com.tfg.EPS0375.WebServiceTFG.repository.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -26,12 +28,12 @@ public class Alert {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
-    @Column(name = "category", nullable = false)
-    private String category;
+    @Enumerated(EnumType.STRING)
     @Column(name = "alert_type", nullable = false)
-    private String alertType;
+    private AlertType alertType;
+    @Enumerated(EnumType.STRING)
     @Column(name = "severity", nullable = false)
-    private String severity;
+    private AlertSeverity severity;
     @Column(name = "title", nullable = false)
     private String title;
     @Column(name = "description")
@@ -47,6 +49,4 @@ public class Alert {
     private LocalDateTime createdAt;
     @Column(name = "resolved_at")
     private LocalDateTime resolvedAt;
-    @Column(name = "notified", nullable = false)
-    private boolean notified;
 }

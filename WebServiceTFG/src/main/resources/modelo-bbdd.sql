@@ -95,8 +95,7 @@ CREATE TABLE detection_status_history (
 
 CREATE TABLE alert (
     id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    category        varchar(20) NOT NULL,                             -- p. ej. FIRE, SYSTEM
-    alert_type      varchar(30) NOT NULL,                             -- p. ej. FIRE, SMOKE, SUSPECT, DEVICE_OFFLINE, QUEUE_BACKLOG
+    alert_type      varchar(30) NOT NULL,                             -- p. ej. FIRE, SMOKE, SUSPECT
     severity        varchar(20) NOT NULL,                             -- p. ej. LOW, MEDIUM, HIGH
     title           varchar(120) NOT NULL,
     description     text,
@@ -104,8 +103,7 @@ CREATE TABLE alert (
     risk_score      numeric(4,3) CHECK (risk_score BETWEEN 0 AND 1),  -- tras fusionar con sensores (solo FIRE)
     status          varchar(20) NOT NULL,                             -- p. ej. OPEN, ACKNOWLEDGED, RESOLVED, FALSE_POSITIVE
     created_at      TIMESTAMP NOT NULL DEFAULT now(),
-    resolved_at     TIMESTAMP DEFAULT null,
-    notified        boolean NOT NULL DEFAULT false                    -- ya avisada por un canal externo (opcional)
+    resolved_at     TIMESTAMP DEFAULT null
 );
 
 -- Imagen que se conserva de forma permanente: la de las detecciones que generaron una alerta
