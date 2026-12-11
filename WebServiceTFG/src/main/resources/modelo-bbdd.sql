@@ -103,7 +103,8 @@ CREATE TABLE alert (
     risk_score      numeric(4,3) CHECK (risk_score BETWEEN 0 AND 1),  -- tras fusionar con sensores (solo FIRE)
     status          varchar(20) NOT NULL,                             -- p. ej. OPEN, ACKNOWLEDGED, RESOLVED, FALSE_POSITIVE
     created_at      TIMESTAMP NOT NULL DEFAULT now(),
-    resolved_at     TIMESTAMP DEFAULT null
+    resolved_at     TIMESTAMP DEFAULT null,
+    resolved        boolean DEFAULT null,
 );
 
 -- Imagen que se conserva de forma permanente: la de las detecciones que generaron una alerta

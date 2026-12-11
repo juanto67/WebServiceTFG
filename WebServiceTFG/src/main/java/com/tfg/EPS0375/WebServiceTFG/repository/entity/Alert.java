@@ -43,8 +43,9 @@ public class Alert {
     private Detection detection;
     @Column(name = "risk_score")
     private BigDecimal riskScore;
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    private String status;
+    private AlertStatus status;
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
     @Column(name = "resolved_at")

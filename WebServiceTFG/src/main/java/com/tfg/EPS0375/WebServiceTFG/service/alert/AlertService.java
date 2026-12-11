@@ -3,6 +3,7 @@ package com.tfg.EPS0375.WebServiceTFG.service.alert;
 import com.tfg.EPS0375.WebServiceTFG.repository.IAlertRepository;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.Alert;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.AlertSeverity;
+import com.tfg.EPS0375.WebServiceTFG.repository.entity.AlertStatus;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.AlertType;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.Detection;
 import com.tfg.EPS0375.WebServiceTFG.repository.entity.Device;
@@ -46,7 +47,7 @@ public class AlertService {
         alert.setTitle(FIRE_TITLE);
         alert.setDescription(description);
         alert.setDetection(detection);
-        alert.setStatus("OPEN");
+        alert.setStatus(AlertStatus.OPEN);
         alert.setCreatedAt(LocalDateTime.now(ZoneOffset.UTC));
         alertRepository.save(alert);
     }
