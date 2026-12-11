@@ -44,6 +44,7 @@ public class DetectionScheduler {
                 detection.setRawResponse(response.toString());
                 detection.setHasAlert(response.getMessage().getContent().contains("Sí"));
                 detectionRepository.save(detection);
+
                 if (Boolean.TRUE.equals(detection.getHasAlert())) {
                     alertService.createFireAlert(detection);
                 }

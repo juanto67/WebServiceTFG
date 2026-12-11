@@ -21,9 +21,7 @@ public class DeviceHealthScheduler {
     private final IDeviceActivationHistoryRepository activationHistoryRepository;
     private final IAlertService alertService;
 
-    public DeviceHealthScheduler(
-            IDeviceRepository deviceRepository,
-            IDeviceActivationHistoryRepository activationHistoryRepository,
+    public DeviceHealthScheduler(IDeviceRepository deviceRepository, IDeviceActivationHistoryRepository activationHistoryRepository,
             IAlertService alertService) {
         this.deviceRepository = deviceRepository;
         this.activationHistoryRepository = activationHistoryRepository;
@@ -41,14 +39,11 @@ public class DeviceHealthScheduler {
                     .plusSeconds(2L * device.getCaptureIntervalS());
             if (now.isAfter(inactiveSince)) {
                 device.setActive(false);
+
                 deviceRepository.save(device);
-                activationHistoryRepository.save(new DeviceActivationHistory(
-                        null,
-                        device,
-                        false,
-                        now
-                ));
+                activationHistoryRepository.save(new DeviceActivationHistory(null, device, false, now));
                 alertService.createDeviceAlert(device);
+
                 log.info("Deactivated device {} inactive devices", device.getId());
             }
         }
