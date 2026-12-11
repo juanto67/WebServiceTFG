@@ -50,4 +50,6 @@ public class Alert {
     private LocalDateTime createdAt;
     @Column(name = "resolved_at")
     private LocalDateTime resolvedAt;
+    @Column(name = "resolved")
+    private Boolean resolved;
 }

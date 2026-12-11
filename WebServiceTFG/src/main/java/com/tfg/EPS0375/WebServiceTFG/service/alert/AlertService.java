@@ -10,9 +10,6 @@ import com.tfg.EPS0375.WebServiceTFG.repository.entity.Device;
 import com.tfg.EPS0375.WebServiceTFG.service.alert.dto.AlertEventDto;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-
 @Service
 public class AlertService {
     private static final String FIRE_TITLE = "Ocurrió un incendio";
@@ -48,7 +45,6 @@ public class AlertService {
         alert.setDescription(description);
         alert.setDetection(detection);
         alert.setStatus(AlertStatus.OPEN);
-        alert.setCreatedAt(LocalDateTime.now(ZoneOffset.UTC));
         alertRepository.save(alert);
     }
 

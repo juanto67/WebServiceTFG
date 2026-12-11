@@ -104,7 +104,7 @@ CREATE TABLE alert (
     status          varchar(20) NOT NULL,                             -- p. ej. OPEN, ACKNOWLEDGED, RESOLVED, FALSE_POSITIVE
     created_at      TIMESTAMP NOT NULL DEFAULT now(),
     resolved_at     TIMESTAMP DEFAULT null,
-    resolved        boolean DEFAULT null,
+    resolved        boolean not null default false
 );
 
 -- Imagen que se conserva de forma permanente: la de las detecciones que generaron una alerta
