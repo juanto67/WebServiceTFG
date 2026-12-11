@@ -37,7 +37,7 @@ public class Alert {
     private AlertSeverity severity;
     @Column(name = "title", nullable = false)
     private String title;
-    @Column(name = "description")
+    @Column(name = "description", columnDefinition = "text")
     private String description;
     @OneToOne
     @JoinColumn(name = "detection_id")
@@ -54,6 +54,6 @@ public class Alert {
     private LocalDateTime createdAt;
     @Column(name = "resolved_at")
     private LocalDateTime resolvedAt;
-    @Column(name = "resolved")
+    @Column(name = "resolved", nullable = false)
     private Boolean resolved;
 }
