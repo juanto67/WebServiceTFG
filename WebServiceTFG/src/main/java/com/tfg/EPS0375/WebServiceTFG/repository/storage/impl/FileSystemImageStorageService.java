@@ -1,6 +1,6 @@
-package com.tfg.EPS0375.WebServiceTFG.service.image.storage.impl;
+package com.tfg.EPS0375.WebServiceTFG.repository.storage.impl;
 
-import com.tfg.EPS0375.WebServiceTFG.service.image.storage.ImageStorageService;
+import com.tfg.EPS0375.WebServiceTFG.repository.storage.ImageStorageService;
 import net.coobird.thumbnailator.Thumbnails;
 import org.springframework.stereotype.Service;
 

@@ -6,7 +6,7 @@ import com.tfg.EPS0375.WebServiceTFG.repository.entity.Image;
 import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceRequestDto;
 import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceResponseDto;
 import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceMessageRequestDto;
-import com.tfg.EPS0375.WebServiceTFG.service.image.storage.ImageStorageService;
+import com.tfg.EPS0375.WebServiceTFG.repository.storage.ImageStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.restclient.RestTemplateBuilder;
