@@ -1,8 +1,8 @@
 package com.tfg.EPS0375.WebServiceTFG.service.detection;
 
-import com.tfg.EPS0375.WebServiceTFG.repository.IImageRepository;
-import com.tfg.EPS0375.WebServiceTFG.repository.entity.Detection;
-import com.tfg.EPS0375.WebServiceTFG.repository.entity.Image;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.IImageRepository;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.Detection;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.Image;
 import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceRequestDto;
 import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceResponseDto;
 import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceMessageRequestDto;

@@ -1,9 +1,9 @@
 package com.tfg.EPS0375.WebServiceTFG.service.device;
 
-import com.tfg.EPS0375.WebServiceTFG.repository.IDeviceRepository;
-import com.tfg.EPS0375.WebServiceTFG.repository.IDeviceActivationHistoryRepository;
-import com.tfg.EPS0375.WebServiceTFG.repository.entity.Device;
-import com.tfg.EPS0375.WebServiceTFG.repository.entity.DeviceActivationHistory;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.IDeviceRepository;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.IDeviceActivationHistoryRepository;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.Device;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.DeviceActivationHistory;
 import com.tfg.EPS0375.WebServiceTFG.service.alert.IAlertService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

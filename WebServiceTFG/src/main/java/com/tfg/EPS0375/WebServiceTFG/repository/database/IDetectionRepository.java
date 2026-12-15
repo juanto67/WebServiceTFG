@@ -1,6 +1,6 @@
-package com.tfg.EPS0375.WebServiceTFG.repository;
+package com.tfg.EPS0375.WebServiceTFG.repository.database;
 
-import com.tfg.EPS0375.WebServiceTFG.repository.entity.Detection;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.Detection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.query.Procedure;

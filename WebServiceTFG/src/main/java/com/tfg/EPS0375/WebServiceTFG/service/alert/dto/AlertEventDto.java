@@ -1,7 +1,7 @@
 package com.tfg.EPS0375.WebServiceTFG.service.alert.dto;
 
-import com.tfg.EPS0375.WebServiceTFG.repository.entity.AlertSeverity;
-import com.tfg.EPS0375.WebServiceTFG.repository.entity.AlertType;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.AlertSeverity;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.AlertType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

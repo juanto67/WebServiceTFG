@@ -1,9 +1,9 @@
 package com.tfg.EPS0375.WebServiceTFG.service.image;
 
-import com.tfg.EPS0375.WebServiceTFG.repository.IDeviceRepository;
-import com.tfg.EPS0375.WebServiceTFG.repository.IDetectionRepository;
-import com.tfg.EPS0375.WebServiceTFG.repository.entity.Device;
-import com.tfg.EPS0375.WebServiceTFG.repository.entity.DetectionStatus;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.IDeviceRepository;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.IDetectionRepository;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.Device;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.DetectionStatus;
 import com.tfg.EPS0375.WebServiceTFG.service.image.exception.ImageFormatMismatchException;
 import com.tfg.EPS0375.WebServiceTFG.repository.storage.ImageStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
