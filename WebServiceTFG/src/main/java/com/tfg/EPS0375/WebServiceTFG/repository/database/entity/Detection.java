@@ -1,13 +1,6 @@
-package com.tfg.EPS0375.WebServiceTFG.repository.entity;
+package com.tfg.EPS0375.WebServiceTFG.repository.database.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,9 +23,9 @@ public class Detection {
     @ManyToOne
     @JoinColumn(name = "device_id", nullable = false)
     private Device device;
-
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    private String status;
+    private DetectionStatus status;
     @Column(name = "received_at", nullable = false)
     private LocalDateTime receivedAt;
     @Column(name = "probability")

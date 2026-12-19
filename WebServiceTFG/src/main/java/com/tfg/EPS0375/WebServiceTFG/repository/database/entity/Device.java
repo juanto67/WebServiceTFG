@@ -1,4 +1,4 @@
-package com.tfg.EPS0375.WebServiceTFG.repository.entity;
+package com.tfg.EPS0375.WebServiceTFG.repository.database.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

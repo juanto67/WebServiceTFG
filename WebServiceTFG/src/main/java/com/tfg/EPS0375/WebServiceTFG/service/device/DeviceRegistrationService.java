@@ -1,7 +1,7 @@
 package com.tfg.EPS0375.WebServiceTFG.service.device;
 
 import com.tfg.EPS0375.WebServiceTFG.controller.dto.DeviceRequestDto;
-import com.tfg.EPS0375.WebServiceTFG.repository.IDeviceRepository;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.IDeviceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

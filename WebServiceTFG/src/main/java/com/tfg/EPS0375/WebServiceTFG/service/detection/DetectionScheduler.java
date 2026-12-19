@@ -1,7 +1,9 @@
 package com.tfg.EPS0375.WebServiceTFG.service.detection;
 
-import com.tfg.EPS0375.WebServiceTFG.repository.IDetectionRepository;
-import com.tfg.EPS0375.WebServiceTFG.repository.entity.Detection;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.IDetectionRepository;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.Detection;
+import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.DetectionStatus;
+import com.tfg.EPS0375.WebServiceTFG.service.alert.IAlertService;
 import com.tfg.EPS0375.WebServiceTFG.service.detection.dto.AiInferenceResponseDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,13 +19,16 @@ public class DetectionScheduler {
 
     private final IDetectionRepository detectionRepository;
     private final AiInferenceService aiInferenceService;
+    private final IAlertService alertService;
 
     private final int batchSize;
 
     @Autowired
-    public DetectionScheduler(IDetectionRepository detectionRepository, AiInferenceService aiInferenceService, @Value("${detection.scheduler.batch-size}") int batchSize) {
+    public DetectionScheduler(IDetectionRepository detectionRepository, AiInferenceService aiInferenceService,
+            IAlertService alertService, @Value("${detection.scheduler.batch-size}") int batchSize) {
         this.detectionRepository = detectionRepository;
         this.aiInferenceService = aiInferenceService;
+        this.alertService = alertService;
         this.batchSize = batchSize;
     }
 
@@ -40,6 +45,10 @@ public class DetectionScheduler {
                 detection.setRawResponse(response.toString());
                 detection.setHasAlert(response.getMessage().getContent().contains("Sí"));
                 detectionRepository.save(detection);
+
+                if (Boolean.TRUE.equals(detection.getHasAlert())) {
+                    alertService.createFireAlert(detection);
+                }
                 detectionRepository.changeDetectionStatus(detection.getId(), DetectionStatus.DONE.name());
             } catch (RuntimeException exception) {
                 detectionRepository.changeDetectionStatus(detection.getId(), DetectionStatus.ERROR.name());
