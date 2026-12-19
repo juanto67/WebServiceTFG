@@ -34,7 +34,7 @@ public class AlertService implements IAlertService {
         try {
             Device device = detection.getDevice();
             AlertType alertType = AlertType.FIRE;
-            AlertSeverity severity = AlertSeverity.MEDIUM;
+            AlertSeverity severity = AlertSeverity.HIGH;
             String description = createDescription(detection, device);
 
             alertEventPublisher.publish(AlertEventDto.builder()

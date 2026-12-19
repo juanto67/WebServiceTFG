@@ -33,7 +33,7 @@ public class Device {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "name_id", unique = true)
+    @Column(name = "name_id", nullable = false, unique = true)
     private String nameId;
 
     @Column(name = "mac_address")
