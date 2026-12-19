@@ -14,7 +14,8 @@ CREATE TABLE camera_model (
 CREATE TABLE device (
     id                  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name                varchar(80) NOT NULL,                -- p. ej. 'cam-01'
-    mac_address         varchar(17) NOT NULL UNIQUE,
+    name_id             varchar(80) UNIQUE,
+    mac_address         varchar(17),
     board               varchar(60),                         -- p. ej. 'AI Thinker ESP32-CAM'
     camera_model_id     smallint NOT NULL REFERENCES camera_model(id),
     capture_interval_s  int NOT NULL DEFAULT 60 CHECK (capture_interval_s > 0), --p ej 180 s
@@ -269,17 +270,27 @@ BEGIN
         RETURNING id INTO v_camera_model_id;
     END IF;
 
-    -- Dispositivo: crear o actualizar por mac_address
-    INSERT INTO device (name, mac_address, board, camera_model_id, capture_interval_s, latitude, longitude)
-    VALUES (p_device_name, p_mac_address, p_board, v_camera_model_id, p_interval_s, p_latitude, p_longitude)
-        ON CONFLICT (mac_address) DO UPDATE
-        SET name               = EXCLUDED.name,
-        board              = EXCLUDED.board,
-        camera_model_id    = EXCLUDED.camera_model_id,
-        capture_interval_s = EXCLUDED.capture_interval_s,
-        latitude           = EXCLUDED.latitude,
-        longitude          = EXCLUDED.longitude
+    -- Dispositivo: actualizar por mac_address si ya existe; la MAC ya no es única.
+    SELECT d.id INTO v_device_id
+    FROM device d
+    WHERE d.mac_address = p_mac_address
+    LIMIT 1
+    FOR UPDATE;
+
+    IF FOUND THEN
+        UPDATE device
+        SET name               = p_device_name,
+            board              = p_board,
+            camera_model_id    = v_camera_model_id,
+            capture_interval_s = p_interval_s,
+            latitude           = p_latitude,
+            longitude          = p_longitude
+        WHERE id = v_device_id;
+    ELSE
+        INSERT INTO device (name, mac_address, board, camera_model_id, capture_interval_s, latitude, longitude)
+        VALUES (p_device_name, p_mac_address, p_board, v_camera_model_id, p_interval_s, p_latitude, p_longitude)
         RETURNING id INTO v_device_id;
+    END IF;
 
     RETURN v_device_id;
 END;

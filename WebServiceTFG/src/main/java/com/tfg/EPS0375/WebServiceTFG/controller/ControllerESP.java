@@ -1,9 +1,9 @@
 package com.tfg.EPS0375.WebServiceTFG.controller;
 
-import com.tfg.EPS0375.WebServiceTFG.controller.dto.DeviceRequestDto;
 import com.tfg.EPS0375.WebServiceTFG.service.device.DeviceRegistrationService;
 import com.tfg.EPS0375.WebServiceTFG.service.image.ImageIngestionService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,9 +44,9 @@ public class ControllerESP {
         }
     }
 
-    @PostMapping("/newDevice")
-    public ResponseEntity<Long> catchNewDevice(@Valid @RequestBody DeviceRequestDto deviceRequestDto) {
-        Long id = deviceRegistrationService.getCameraId(deviceRequestDto);
-        return ResponseEntity.ok(id);
+    @GetMapping("/initDevice")
+    public ResponseEntity<Integer> initNewDevice(
+            @Valid @NotBlank @RequestParam("nameId") String nameId) {
+        return ResponseEntity.ok(deviceRegistrationService.getCaptureInterval(nameId));
     }
 }

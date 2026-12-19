@@ -1,5 +1,6 @@
 package com.tfg.EPS0375.WebServiceTFG.controller.exception;
 
+import com.tfg.EPS0375.WebServiceTFG.service.device.exception.DeviceNotFoundException;
 import com.tfg.EPS0375.WebServiceTFG.service.image.exception.ImageFormatMismatchException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleImageFormatMismatch(ImageFormatMismatchException exception) {
         log.warn("Image format mismatch: {}", exception.getMessage());
         return ResponseEntity.badRequest().body(exception.getMessage());
+    }
+
+    @ExceptionHandler(DeviceNotFoundException.class)
+    public ResponseEntity<String> handleDeviceNotFound(DeviceNotFoundException exception) {
+        log.warn("Device not found: {}", exception.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
     }
 
     @ExceptionHandler(ResponseStatusException.class)

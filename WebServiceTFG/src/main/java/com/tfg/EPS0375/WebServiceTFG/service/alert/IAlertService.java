@@ -7,4 +7,6 @@ public interface IAlertService {
     void createFireAlert(Detection detection);
 
     void createDeviceAlert(Device device);
+
+    void createUnknownDeviceAlert(String nameId);
 }

@@ -9,10 +9,13 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface IDeviceRepository extends JpaRepository<Device, Long> {
-    Device getByMacAddress(String macAddress);
+
+    @Query("SELECT d.captureIntervalS FROM Device d WHERE d.nameId = :nameId")
+    Optional<Integer> findCaptureIntervalByNameId(@Param("nameId") String nameId);
 
     List<Device> findAllByActiveTrueAndLastSeenAtIsNotNull();
 
