@@ -4,12 +4,11 @@ import com.tfg.EPS0375.WebServiceTFG.repository.database.IDeviceRepository;
 import com.tfg.EPS0375.WebServiceTFG.repository.database.IDetectionRepository;
 import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.Device;
 import com.tfg.EPS0375.WebServiceTFG.repository.database.entity.DetectionStatus;
+import com.tfg.EPS0375.WebServiceTFG.service.device.DeviceRegistrationService;
 import com.tfg.EPS0375.WebServiceTFG.service.image.exception.ImageFormatMismatchException;
 import com.tfg.EPS0375.WebServiceTFG.repository.storage.ImageStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -22,20 +21,23 @@ public class ImageIngestionService {
     private final IDeviceRepository deviceRepository;
     private final IDetectionRepository detectionRepository;
     private final ImageStorageService imageStorageService;
+    private final DeviceRegistrationService deviceRegistrationService;
 
     @Autowired
     public ImageIngestionService(
             IDeviceRepository deviceRepository,
             IDetectionRepository detectionRepository,
-            ImageStorageService imageStorageService) {
+            ImageStorageService imageStorageService,
+            DeviceRegistrationService deviceRegistrationService) {
         this.deviceRepository = deviceRepository;
         this.detectionRepository = detectionRepository;
         this.imageStorageService = imageStorageService;
+        this.deviceRegistrationService = deviceRegistrationService;
     }
 
-    public String newImage(byte[] base64Image, String format, Long deviceId, int width, int height) throws IOException {
-        Device device = deviceRepository.findById(deviceId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Dispositivo no encontrado"));
+    public String newImage(byte[] base64Image, String format, String nameId, int width, int height) throws IOException {
+        Device device = deviceRegistrationService.getDeviceByNameId(nameId);
+        Long deviceId = device.getId();
 
         String expectedFormat = device.getCameraModel().getTransmittedImageFormat();
         if (!expectedFormat.equals(format)) {

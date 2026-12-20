@@ -14,8 +14,7 @@ import java.util.Optional;
 @Repository
 public interface IDeviceRepository extends JpaRepository<Device, Long> {
 
-    @Query("SELECT d.captureIntervalS FROM Device d WHERE d.nameId = :nameId")
-    Optional<Integer> findCaptureIntervalByNameId(@Param("nameId") String nameId);
+    Optional<Device> findByNameId(String nameId);
 
     List<Device> findAllByActiveTrueAndLastSeenAtIsNotNull();
 

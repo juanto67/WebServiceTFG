@@ -31,12 +31,12 @@ public class ControllerESP {
             @RequestHeader("X-Width") int width,
             @RequestHeader("X-Height") int height,
             @RequestHeader("X-Format") String format,
-            @RequestHeader("X-Device-Id") Long deviceId) {
+            @RequestHeader("X-Name-Id") String nameId) {
         try {
             if (base64Image == null || base64Image.length == 0) {
                 return ResponseEntity.badRequest().body("Imagen vacía");
             }
-            String imageName = imageIngestionService.newImage(base64Image, format, deviceId, width, height);
+            String imageName = imageIngestionService.newImage(base64Image, format, nameId, width, height);
             return ResponseEntity.ok("Imagen guardada correctamente: " + imageName);
 
         } catch (IOException exception) {
