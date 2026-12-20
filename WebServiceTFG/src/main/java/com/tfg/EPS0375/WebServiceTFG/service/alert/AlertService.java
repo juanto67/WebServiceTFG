@@ -19,6 +19,7 @@ import java.time.ZoneOffset;
 public class AlertService implements IAlertService {
     private static final String FIRE_TITLE = "Ocurrió un incendio";
     private static final String DEVICE_OFFLINE_TITLE = "Dispositivo desconectado";
+    private static final String UNKNOWN_DEVICE_TITLE = "Dispositivo no registrado";
 
     private final IAlertRepository alertRepository;
     private final AlertEventPublisher alertEventPublisher;
@@ -33,7 +34,7 @@ public class AlertService implements IAlertService {
         try {
             Device device = detection.getDevice();
             AlertType alertType = AlertType.FIRE;
-            AlertSeverity severity = AlertSeverity.MEDIUM;
+            AlertSeverity severity = AlertSeverity.HIGH;
             String description = createDescription(detection, device);
 
             alertEventPublisher.publish(AlertEventDto.builder()
@@ -90,6 +91,29 @@ public class AlertService implements IAlertService {
             alertRepository.save(alert);
         } catch (RuntimeException exception) {
             log.error("Failed to create device alert for device {}", device.getId(), exception);
+        }
+    }
+
+    @Override
+    public void createUnknownDeviceAlert(String nameId) {
+        try {
+            AlertType alertType = AlertType.DEVICE_NOT_REGISTERED;
+            AlertSeverity severity = AlertSeverity.MEDIUM;
+            String description = "El dispositivo con identificador %s está intentando identificarse, "
+                    .formatted(nameId) + "pero no está registrado.";
+
+            Alert alert = new Alert();
+            alert.setAlertType(alertType);
+            alert.setSeverity(severity);
+            alert.setTitle(UNKNOWN_DEVICE_TITLE);
+            alert.setDescription(description);
+            alert.setStatus(AlertStatus.OPEN);
+            alert.setCreatedAt(LocalDateTime.now(ZoneOffset.UTC));
+            alert.setResolved(false);
+            alertRepository.save(alert);
+
+        } catch (RuntimeException exception) {
+            log.error("Failed to create alert for unregistered device identifier {}", nameId, exception);
         }
     }
 

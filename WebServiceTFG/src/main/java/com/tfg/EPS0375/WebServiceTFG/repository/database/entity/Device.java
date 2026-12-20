@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 
 @Entity
 @Getter
@@ -34,7 +33,10 @@ public class Device {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "mac_address", nullable = false)
+    @Column(name = "name_id", nullable = false, unique = true)
+    private String nameId;
+
+    @Column(name = "mac_address")
     private String macAddress;
 
     @Column(name = "latitude")
@@ -51,16 +53,4 @@ public class Device {
 
     @Column(name = "last_seen_at")
     private LocalDateTime lastSeenAt;
-
-    public Device(String cameraModel, Integer captureIntervalS, String transmittedImageFormat,
-                  String macAddress, Double latitude, Double longitude) {
-        this.name = "cam-" + macAddress;
-        this.cameraModel = new CameraModel(cameraModel, transmittedImageFormat);
-        this.captureIntervalS = captureIntervalS;
-        this.macAddress = macAddress;
-        this.latitude = latitude;
-        this.longitude = longitude;
-        this.createdAt = LocalDateTime.now(ZoneId.of("UTC"));
-        this.active = true;
-    }
 }
