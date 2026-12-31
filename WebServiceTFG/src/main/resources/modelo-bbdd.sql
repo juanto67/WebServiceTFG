@@ -14,7 +14,8 @@ CREATE TABLE camera_model (
 CREATE TABLE device (
     id                  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name                varchar(80) NOT NULL,                -- p. ej. 'cam-01'
-    mac_address         varchar(17) NOT NULL UNIQUE,
+    name_id             varchar(80) NOT NULL UNIQUE,
+    mac_address         varchar(17),
     board               varchar(60),                         -- p. ej. 'AI Thinker ESP32-CAM'
     camera_model_id     smallint NOT NULL REFERENCES camera_model(id),
     capture_interval_s  int NOT NULL DEFAULT 60 CHECK (capture_interval_s > 0), --p ej 180 s
@@ -239,13 +240,16 @@ $$ LANGUAGE plpgsql;
 -- Registra una cámara y su dispositivo.
 --   * camera_model: si ya existe uno con el mismo name y transmittedImageFormat se usa ese;
 --     si no, se crea.
---   * device: si ya existe uno con esa mac_address se actualizan sus datos (name, board, modelo de
---     cámara, intervalo, latitud y longitud); si no, se crea. No toca active, created_at ni last_seen_at.
+--   * device: se crea usando name_id como identificador único. Si ya existe, el INSERT falla.
+
+-- La firma cambia al añadir p_name_id; eliminar la firma anterior evita dejar una sobrecarga obsoleta.
+DROP FUNCTION IF EXISTS register_device(varchar, varchar, varchar, varchar, bigint, varchar, double precision, double precision);
 
 CREATE OR REPLACE FUNCTION register_device(
     p_board        varchar,
     p_camera_name  varchar,
     p_image_format varchar,
+    p_name_id      varchar,
     p_mac_address  varchar,
     p_interval_s  bigint,
     p_device_name  varchar,
@@ -269,17 +273,16 @@ BEGIN
         RETURNING id INTO v_camera_model_id;
     END IF;
 
-    -- Dispositivo: crear o actualizar por mac_address
-    INSERT INTO device (name, mac_address, board, camera_model_id, capture_interval_s, latitude, longitude)
-    VALUES (p_device_name, p_mac_address, p_board, v_camera_model_id, p_interval_s, p_latitude, p_longitude)
-        ON CONFLICT (mac_address) DO UPDATE
-        SET name               = EXCLUDED.name,
-        board              = EXCLUDED.board,
-        camera_model_id    = EXCLUDED.camera_model_id,
-        capture_interval_s = EXCLUDED.capture_interval_s,
-        latitude           = EXCLUDED.latitude,
-        longitude          = EXCLUDED.longitude
-        RETURNING id INTO v_device_id;
+    -- El name_id identifica de forma única al dispositivo; un duplicado provoca un error.
+    INSERT INTO device (
+        name, name_id, mac_address, board, camera_model_id,
+        capture_interval_s, latitude, longitude
+    )
+    VALUES (
+        p_device_name, p_name_id, p_mac_address, p_board, v_camera_model_id,
+        p_interval_s, p_latitude, p_longitude
+    )
+    RETURNING id INTO v_device_id;
 
     RETURN v_device_id;
 END;

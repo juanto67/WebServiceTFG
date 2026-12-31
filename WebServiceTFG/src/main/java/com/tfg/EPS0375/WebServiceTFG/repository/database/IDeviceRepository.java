@@ -9,10 +9,12 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface IDeviceRepository extends JpaRepository<Device, Long> {
-    Device getByMacAddress(String macAddress);
+
+    Optional<Device> findByNameId(String nameId);
 
     List<Device> findAllByActiveTrueAndLastSeenAtIsNotNull();
 
@@ -23,7 +25,7 @@ public interface IDeviceRepository extends JpaRepository<Device, Long> {
     @Transactional
     @Query(value = """
             SELECT register_device(
-                :p_board, :p_camera_name, :p_image_format, :p_mac_address,
+                :p_board, :p_camera_name, :p_image_format, :p_name_id, :p_mac_address,
                 :p_interval_s, :p_device_name, :p_latitude, :p_longitude
             )
             """, nativeQuery = true)
@@ -31,6 +33,7 @@ public interface IDeviceRepository extends JpaRepository<Device, Long> {
             @Param("p_board") String board,
             @Param("p_camera_name") String cameraName,
             @Param("p_image_format") String imageFormat,
+            @Param("p_name_id") String nameId,
             @Param("p_mac_address") String macAddress,
             @Param("p_interval_s") Long intervalSeconds,
             @Param("p_device_name") String deviceName,
